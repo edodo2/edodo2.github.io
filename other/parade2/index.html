@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-B83MV7YCDW"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-B83MV7YCDW');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7932237784497010"
+    crossorigin="anonymous"></script>
+  <!-- Google end -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="stylesheet" href="../../css/bootstrap.css">
+  <meta name="description" content="行進2：連続描画で進化した数値育成シューティング！下25%で自機を操作し、アイテムで育てて迫る敵を撃ち落とそう。">
+  <meta property="og:title" content="行進2">
+  <meta property="og:description" content="行進2：連続描画で進化した数値育成シューティング！下25%で自機を操作し、アイテムで育てて迫る敵を撃ち落とそう。">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Game","name":"行進2","description":"行進2：連続描画で進化した数値育成シューティング！下25%で自機を操作し、アイテムで育てて迫る敵を撃ち落とそう。"}</script>
+  <title>行進2</title>
+  <style>
+    .parade2-shell {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      background-color: #0f172a;
+      color: #f8fafc;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .parade2-hud {
+      width: min(94vw, calc(100dvh - 115px), 540px);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .parade2-stage-wrap {
+      position: relative;
+      width: min(94vw, calc(100dvh - 115px), 540px);
+      aspect-ratio: 1 / 1;
+    }
+
+    #parade2-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 10px;
+      border: 2px solid #334155;
+      background: #111827;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .parade2-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 10px;
+      backdrop-filter: blur(3px);
+    }
+
+    .parade2-overlay-card {
+      width: 100%;
+      max-width: 340px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .parade2-hint {
+      width: min(94vw, calc(100dvh - 115px), 540px);
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body id="parade2">
+  <!-- 説明ページ -->
+  <div id="landing-view">
+    <header class="d-flex justify-content-center py-3">
+      <ul class="nav nav-pills">
+        <li class="nav-item"><a href="../../" class="nav-link">謎</a></li>
+        <li class="nav-item"><a href="../../other/" class="nav-link">謎以外</a></li>
+        <li class="nav-item"><a href="../../privacy-policy/" class="nav-link">プライバシーポリシー</a></li>
+      </ul>
+    </header>
+    <div class="container pb-4" style="max-width: 680px;">
+      <h1 class="text-center mb-2">行進2</h1>
+      <p class="text-center text-muted mb-4">『行進』の連続描画アップデート版！下25%で自機を操り、数字を育てて敵を撃破しよう</p>
+
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title">ルール・操作方法</h5>
+          <ul class="mb-0">
+            <li>正方形フィールドの<strong>下25%（青いエリア）</strong>内でマウスホバー／指ドラッグすると自機が追従します（エリア外では固定）。</li>
+            <li>自機は真上へ<strong>自動ショット</strong>を連射し、自分の数値に応じた威力で敵を攻撃します。</li>
+            <li><strong>演算子付きアイテム（+N / ×2 / -N）</strong>：自機で直接触れると取得します。マイナスは避けましょう！</li>
+            <li><strong>無印の敵ブロック</strong>：避けられません！青い防衛ラインに到達すると、残っている数値ぶん自機が減ります。</li>
+            <li>自機が <strong>0以下</strong> になるとゲームオーバー。到達した<strong>最大数値</strong>がスコアです！</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="d-grid gap-2">
+        <button id="start-btn" class="btn btn-primary btn-lg">Start</button>
+        <a class="btn btn-outline-secondary btn-sm" href="../parade/">初代『行進』を遊ぶ</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ゲーム画面 -->
+  <div id="game-view" class="parade2-shell d-none">
+    <div class="parade2-hud">
+      <div>
+        <span class="small text-secondary me-1">POWER</span>
+        <span id="power-display" class="fs-4 fw-bold text-info">1</span>
+      </div>
+      <div>
+        <span class="small text-secondary me-1">SCORE</span>
+        <span id="score-display" class="fs-4 fw-bold text-warning">1</span>
+      </div>
+      <div>
+        <span class="small text-secondary me-1">BEST</span>
+        <span id="best-display" class="fs-5 fw-bold text-light">1</span>
+      </div>
+    </div>
+
+    <div class="parade2-stage-wrap">
+      <canvas id="parade2-canvas" width="600" height="600"></canvas>
+
+      <div id="gameover-overlay" class="parade2-overlay d-none">
+        <div class="parade2-overlay-card">
+          <div class="small text-danger fw-bold mb-1">GAME OVER</div>
+          <h2 class="fw-bold mb-1">Score: <span id="result-score">1</span></h2>
+          <div id="new-record-badge" class="badge bg-warning text-dark mb-2 d-none">NEW RECORD!</div>
+          <p class="small text-secondary mb-3" id="result-sub-text">自己ベスト: 1 / 撃破数: 0</p>
+
+          <div class="d-grid gap-2">
+            <a id="x-share-link" class="btn btn-dark" href="#" target="_blank" rel="noopener noreferrer">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                class="bi bi-twitter-x me-1" viewBox="0 0 16 16">
+                <path
+                  d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z" />
+              </svg>
+              結果をXに投稿する
+            </a>
+            <button id="retry-btn" class="btn btn-primary fw-bold">もう一度プレイ</button>
+            <button id="back-btn" class="btn btn-outline-light btn-sm">説明に戻る</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="parade2-hint">
+      青い防衛ラインより下は自機エリア（アイテムは触って取得、敵はライン到達前に撃破！）
+    </div>
+  </div>
+
+  <script src="../../js/bootstrap.bundle.js"></script>
+  <script src="./js/parade2.js"></script>
+</body>
+
+</html>
