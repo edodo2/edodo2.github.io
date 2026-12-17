@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-B83MV7YCDW"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-B83MV7YCDW');
+  </script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7932237784497010"
+    crossorigin="anonymous"></script>
+  <!-- Google end -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="stylesheet" href="../../css/bootstrap.css">
+  <meta name="description" content="避け：下25%のエリアでマウスや指を直接動かして、上から迫る障害物を避け続けるアクションゲームです。">
+  <meta property="og:title" content="避け">
+  <meta property="og:description" content="避け：下25%のエリアでマウスや指を直接動かして、上から迫る障害物を避け続けるアクションゲームです。">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Game","name":"避け","description":"避け：下25%のエリアでマウスや指を直接動かして、上から迫る障害物を避け続けるアクションゲームです。"}</script>
+  <title>避け</title>
+  <style>
+    .yoke-game-shell {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      background-color: #0f172a;
+      color: #f8fafc;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .yoke-hud {
+      width: min(94vw, calc(100dvh - 110px), 540px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .yoke-stage-wrap {
+      position: relative;
+      width: min(94vw, calc(100dvh - 110px), 540px);
+      aspect-ratio: 1 / 1;
+    }
+
+    #yoke-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 10px;
+      border: 2px solid #334155;
+      background: #111827;
+      /* 指でなぞった時にブラウザのスクロールや拡大を抑止する */
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .yoke-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.78);
+      border-radius: 10px;
+      backdrop-filter: blur(3px);
+    }
+
+    .yoke-overlay-card {
+      width: 100%;
+      max-width: 340px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .yoke-status-hint {
+      width: min(94vw, calc(100dvh - 110px), 540px);
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body id="yoke">
+  <!-- 説明ページ -->
+  <div id="landing-view">
+    <header class="d-flex justify-content-center py-3">
+      <ul class="nav nav-pills">
+        <li class="nav-item"><a href="../../" class="nav-link">謎</a></li>
+        <li class="nav-item"><a href="../../other/" class="nav-link">謎以外</a></li>
+        <li class="nav-item"><a href="../../privacy-policy/" class="nav-link">プライバシーポリシー</a></li>
+      </ul>
+    </header>
+    <div class="container pb-4" style="max-width: 680px;">
+      <h1 class="text-center mb-2">避け</h1>
+      <p class="text-center text-muted mb-4">下25%のエリア内で自機を操作して、迫りくる障害物を避け続けるゲーム</p>
+
+      <div class="card mb-3">
+        <div class="card-body">
+          <h5 class="card-title">ルール・操作方法</h5>
+          <ul class="mb-0">
+            <li>正方形フィールドの<strong>下25%（青いエリア）</strong>の中だけ自機が動きます。</li>
+            <li><strong>マウス</strong>：青いエリア内にカーソルを合わせると追従します（クリック不要）。</li>
+            <li><strong>スマホ・タッチ</strong>：青いエリア内を指で触れて動かすと追従します。</li>
+            <li>ポインタや指がエリアの外に出ている間、自機はその場に<strong>固定</strong>されます。</li>
+            <li>上から流れてくる障害物（壁・斜め壁・回転バー・移動球）に当たるとゲームオーバーです。</li>
+            <li>時間が経つほどスピードが上がり、通路も少しずつ狭くなります。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="d-grid gap-2">
+        <button id="start-btn" class="btn btn-primary btn-lg">Start</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ゲーム画面 -->
+  <div id="game-view" class="yoke-game-shell d-none">
+    <div class="yoke-hud">
+      <div>
+        <span class="small text-secondary me-1">TIME</span>
+        <span id="time-display" class="fs-4 fw-bold text-info">0.00</span>
+        <span class="small text-secondary">s</span>
+      </div>
+      <div>
+        <span class="small text-secondary me-1">BEST</span>
+        <span id="best-display" class="fs-5 fw-bold text-warning">0.00</span>
+        <span class="small text-secondary">s</span>
+      </div>
+    </div>
+
+    <div class="yoke-stage-wrap">
+      <!-- 内部解像度は 600x600 固定、CSS で画面幅に合わせて正方形表示する -->
+      <canvas id="yoke-canvas" width="600" height="600"></canvas>
+
+      <!-- ゲームオーバーオーバーレイ -->
+      <div id="gameover-overlay" class="yoke-overlay d-none">
+        <div class="yoke-overlay-card">
+          <div class="small text-danger fw-bold mb-1">GAME OVER</div>
+          <h2 class="fw-bold mb-1"><span id="result-time">0.00</span> 秒</h2>
+          <div id="new-record-badge" class="badge bg-warning text-dark mb-3 d-none">NEW RECORD!</div>
+          <p class="small text-secondary mb-3" id="result-best-text">自己ベスト: 0.00 秒</p>
+
+          <div class="d-grid gap-2">
+            <a id="x-share-link" class="btn btn-dark" href="#" target="_blank" rel="noopener noreferrer">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                class="bi bi-twitter-x me-1" viewBox="0 0 16 16">
+                <path
+                  d="M12.6.75h2.454l-5.36 6.142L16 15.25h-4.937l-3.867-5.07-4.425 5.07H.316l5.733-6.57L0 .75h5.063l3.495 4.633L12.601.75Zm-.86 13.028h1.36L4.323 2.145H2.865z" />
+              </svg>
+              結果をXに投稿する
+            </a>
+            <button id="retry-btn" class="btn btn-primary fw-bold">もう一度プレイ</button>
+            <button id="back-btn" class="btn btn-outline-light btn-sm">説明に戻る</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="yoke-status-hint" id="zone-hint">
+      青いエリア内にポインタ／指を入れると自機が追従します（外では固定）
+    </div>
+  </div>
+
+  <script src="../../js/bootstrap.bundle.js"></script>
+  <script src="./js/yoke.js"></script>
+</body>
+
+</html>
